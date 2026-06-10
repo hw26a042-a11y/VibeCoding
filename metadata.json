@@ -1,0 +1,6 @@
+{
+  "name": "1024 Falling Puzzle",
+  "description": "落ちてくる数字ブロックを重ねて2048を目指す、4列のフラットデザイン落ちものパズルゲーム。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
