@@ -42,11 +42,12 @@ export function Board({ grid, currentBlock, ghostY, isMerging, gameStatus, onCol
           return (
             <div
               key={`column-guide-${c}`}
-              className={`absolute top-3 bottom-3 w-[calc(25%-7.5px)] pointer-events-none transition-all duration-200 rounded-xl ${
+              className={`absolute top-3 bottom-3 pointer-events-none transition-all duration-200 rounded-xl ${
                 isGuideActive ? "bg-[#4F46E5]/4 border-x border-[#4F46E5]/10" : "bg-transparent border-x border-transparent"
               }`}
               style={{
-                left: `calc(12px + ${c} * 25% - ${c * 1.8}px)`,
+                left: `calc(12px + ${c} * ((100% - 54px) / 4 + 10px))`,
+                width: `calc((100% - 54px) / 4)`,
               }}
             />
           );
@@ -55,23 +56,16 @@ export function Board({ grid, currentBlock, ghostY, isMerging, gameStatus, onCol
         {/* Render Cells */}
         {grid.map((rowArr, r) =>
           rowArr.map((cellValue, c) => {
-            // Determine item to render:
-            // Is it a locked block on the grid?
-            // Is it the current active block falling?
-            // Is it the ghost block preview?
-            const isCurrentActive =
-              currentBlock &&
-              currentBlock.x === c &&
-              Math.floor(currentBlock.y) === r;
-
+            // Render only locked blocks on the grid here. The active falling block is now rendered
+            // as a standalone floating absolute overlay to achieve perfectly smooth sub-pixel gliding.
             const isGhost =
               currentBlock &&
               ghostY !== null &&
               ghostY === r &&
               currentBlock.x === c &&
-              !isCurrentActive; // only show ghost if same column & at landing target
+              ghostY > Math.floor(currentBlock.y);
 
-            const displayValue = isCurrentActive ? currentBlock!.value : cellValue;
+            const displayValue = cellValue;
             const hasBlock = displayValue !== null;
             const style = hasBlock ? getBlockStyle(displayValue) : null;
 
@@ -85,7 +79,7 @@ export function Board({ grid, currentBlock, ghostY, isMerging, gameStatus, onCol
                   hoveredCol === c ? "border-[#4F46E5]/30 bg-[#2b2f3e]" : ""
                 }`}
               >
-                {/* Regular Locked Block / Active Block */}
+                {/* Regular Locked Block */}
                 {hasBlock && style && (
                   <motion.div
                     key={`${r}-${c}-${displayValue}`}
@@ -94,9 +88,9 @@ export function Board({ grid, currentBlock, ghostY, isMerging, gameStatus, onCol
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{
                       type: "spring",
-                      stiffness: 160,
-                      damping: 9,
-                      mass: 0.65
+                      stiffness: 150,
+                      damping: 18,
+                      mass: 0.8
                     }}
                     className={`absolute inset-0.5 rounded-lg flex flex-col items-center justify-center font-sans ${style.bg} ${style.text} ${style.shadow} ${style.border || ""} ${style.glow || ""}`}
                   >
@@ -122,6 +116,34 @@ export function Board({ grid, currentBlock, ghostY, isMerging, gameStatus, onCol
               </div>
             );
           })
+        )}
+
+        {/* Smoothly Floating/Falling Active Block */}
+        {currentBlock && (
+          <div
+            key="smooth-active-block"
+            className="absolute z-10 pointer-events-none"
+            style={{
+              left: `calc(12px + ${currentBlock.x} * ((100% - 54px) / 4 + 10px))`,
+              top: `calc(12px + ${currentBlock.y} * ((100% - 54px) / 4 + 10px))`,
+              width: `calc((100% - 54px) / 4)`,
+              height: `calc((100% - 54px) / 4)`,
+              transition: "left 110ms cubic-bezier(0.25, 1, 0.5, 1)",
+            }}
+          >
+            {(() => {
+              const style = getBlockStyle(currentBlock.value);
+              return (
+                <div
+                  className={`absolute inset-0.5 rounded-lg flex items-center justify-center font-sans ${style.bg} ${style.text} ${style.shadow} ${style.border || ""} ${style.glow || ""}`}
+                >
+                  <span className="text-xl md:text-2xl font-extrabold tracking-tight drop-shadow-sm leading-none">
+                    {currentBlock.value}
+                  </span>
+                </div>
+              );
+            })()}
+          </div>
         )}
 
         {/* Overlay statuses */}

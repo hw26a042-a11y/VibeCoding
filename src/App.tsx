@@ -312,20 +312,37 @@ export default function App() {
     setIsMerging(true);
     isMergingRef.current = true;
 
+    // Play slide audio effect once at the start of drop
+    playMove();
+
+    const fps = 30;
+    const intervalMs = 1000 / fps; // ~33.3ms
+    const duration = 360; // Slower, more visual falling style but slightly accelerated on user feedback
+    const steps = Math.max(1, Math.round(duration / intervalMs));
+    const increment = (targetY - startY) / steps;
+
     let currentY = startY;
-    // Step by step falling animation to the target row
-    while (currentY < targetY) {
-      currentY += 1;
+    for (let step = 0; step < steps; step++) {
+      currentY = Math.min(currentY + increment, targetY);
       setCurrentBlock({
         x: colX,
         y: currentY,
         value: blockVal
       });
-      playMove(); // play slide animation sound effect
-      await new Promise((resolve) => setTimeout(resolve, 95)); // 95ms sliding step
+      await new Promise((resolve) => setTimeout(resolve, intervalMs));
     }
 
-    // Lock the block at its target landing row
+    // Force perfect final target landing coordinates
+    setCurrentBlock({
+      x: colX,
+      y: targetY,
+      value: blockVal
+    });
+
+    // Brief slide settlement pause
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    // Lock the block at its target landing row (which triggers land sound and cascading check)
     lockBlock(blockVal, colX, targetY);
   }, [lockBlock]);
 
