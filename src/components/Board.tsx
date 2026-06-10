@@ -125,9 +125,9 @@ export function Board({ grid, currentBlock, ghostY, isMerging, gameStatus, onCol
             className="absolute z-10 pointer-events-none"
             style={{
               left: `calc(12px + ${currentBlock.x} * ((100% - 54px) / 4 + 10px))`,
-              top: `calc(12px + ${currentBlock.y} * ((100% - 54px) / 4 + 10px))`,
+              top: `calc(12px + ${currentBlock.y} * ((100% - 74px) / 6 + 10px))`,
               width: `calc((100% - 54px) / 4)`,
-              height: `calc((100% - 54px) / 4)`,
+              height: `calc((100% - 74px) / 6)`,
               transition: "left 110ms cubic-bezier(0.25, 1, 0.5, 1)",
             }}
           >
